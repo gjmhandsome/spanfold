@@ -115,4 +115,19 @@ async function exercise(page, width) {
   await page.locator('#reset').click();
   await page.waitForFunction(() => document.getElementById('mode').textContent === 'Sample trace');
   assert.equal(await rows.count(),11);
+  await page.selectOption('#samples','agentlab-parallel');
+  await page.waitForFunction(() => document.getElementById('comparison').textContent.includes('399.79'));
+  assert.equal(await rows.count(),5);
+  assert.match(await page.getAttribute('#order','href'), /trace-review\/#approved$/);
+  assert.match(await page.getAttribute('#download','href'), /agentlab-parallel\.json$/);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (width === 390 || width === 1440) await scan(page, 'parallel ' + width);
+  await page.selectOption('#samples','agentlab-serial');
+  await page.waitForFunction(() => document.getElementById('comparison').textContent.includes('one at a time'));
+  assert.match(await page.getAttribute('#order','href'), /trace-review\/#serial$/);
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.inputValue('#samples'), 'agentlab-serial');
+  await page.selectOption('#samples','sample');
+  await page.waitForFunction(() => document.getElementById('comparison').hidden);
+  assert.equal(await rows.count(),11);
 }

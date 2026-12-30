@@ -42,6 +42,9 @@ button.primary:hover { background:#423677; }
 .name { gap:12px; flex-wrap:wrap; margin-bottom:10px; }
 .chip { font-size:.73rem; letter-spacing:.02em; font-weight:590; padding:3px 9px; border-radius:6px; color:var(--accent); background:#eae7fc; }
 .name select { background:white; padding:5px; max-width:100%; border:1px solid var(--graph); border-radius:5px; }
+#samples { font-size:.85rem; min-height:32px; }
+#comparison { color:var(--muted); margin-top:12px; line-height:1.7; }
+#order { color:var(--accent); white-space:nowrap; }
 .subtle, #clear, #more { color:var(--accent); }
 .subtle:hover, #clear:hover, #more:hover { text-decoration:underline; }
 .summary { gap:20px; flex-wrap:wrap; }

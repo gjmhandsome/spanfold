@@ -12,6 +12,19 @@ const span = (n, parent, start, end, extra = {}) => ({
 const encode = (...spans) => JSON.stringify({resourceSpans:[{scopeSpans:[{spans}]}]});
 const trace = (...spans) => readTraces(encode(...spans))[0];
 
+test('measured AgentLab lookups overlap only in the parallel recording', () => {
+  for (const [mode, overlap, duration] of [['parallel',399792n,2996500n],['serial',0n,2635917n]]) {
+    const [run] = readTraces(readFileSync(new URL('../docs/agentlab-' + mode + '.json',import.meta.url),'utf8'));
+    const [root, first, second, approval, guide] = run.rows;
+    assert.equal(root.parallel,overlap);
+    assert.equal(root.peak,mode === 'parallel' ? 2 : 1);
+    assert.equal(run.duration,duration);
+    assert.equal(approval.name, 'Approval · guide');
+    assert(first.end <= approval.start && second.end <= approval.start && approval.end <= guide.start);
+    assert.equal(run.warnings,0);
+  }
+});
+
 test('sample includes an error, four services and two parallel lookups', () => {
   const result = readTraces(readFileSync(new URL('../docs/sample.json', import.meta.url), 'utf8'));
   const [sample] = result;

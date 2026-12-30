@@ -33,6 +33,11 @@
       <div class="identity">
         <div class="name">
           <span id="mode" class="chip">Sample trace</span>
+          <select id="samples" aria-label="Choose a sample">
+            <option value="sample">Retrieval · Synthetic</option>
+            <option value="agentlab-parallel">AgentLab · Parallel</option>
+            <option value="agentlab-serial">AgentLab · Serial</option>
+          </select>
           <select id="traces" hidden aria-label="Select trace"></select>
           <button id="reset" type="button" class="subtle" hidden>Restore sample</button>
         </div>
@@ -40,6 +45,7 @@
           <h1 id="title"></h1>
           <div id="metrics" class="metrics"></div>
         </div>
+        <p id="comparison" hidden><span id="observation"></span> <a id="order">Inspect event order ↗</a></p>
       </div>
       <div class="workspace">
         <section class="card timeline" aria-label="Trace waterfall">
@@ -67,7 +73,7 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg>
         Files stay in your browser.
       </p>
-      <a href="sample.json" download="spanfold-sample.json">Download sample</a>
+      <a id="download" href="sample.json" download="spanfold-sample.json">Download sample</a>
       <a class="small-source" href="https://github.com/gjmhandsome/spanfold">GitHub ↗</a>
     </footer>
   </main>
@@ -88,6 +94,7 @@
       <p>Each bar is a span of work. Its position shows when it started. Its width shows how long it lasted. Colors identify services. Select a row to inspect it.</p>
       <h3>What ran in parallel?</h3>
       <p>The synthetic sample shows an answer service. Select <strong>Find passages</strong>. Its two searches share 125 ms. The timing calculation counts that interval once, even if three or more children overlap.</p>
+      <p>Switch between the two AgentLab recordings to compare a pair of local file lookups. Each timeline has its own scale. Overlap measures shared time and does not establish a speedup.</p>
       <h3>What is self time?</h3>
       <p>It is the time outside recorded direct children. It can include waiting or missing instrumentation. Child intervals are clipped to the parent. Clock skew can affect the result.</p>
       <h3>Which files work?</h3>

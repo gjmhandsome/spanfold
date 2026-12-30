@@ -14,6 +14,17 @@ Use **Open trace** for a file or a pasted export. To serve the same viewer local
 
 ![A request waterfall with the two overlapping index searches and a 125 ms parallel interval](qa/waterfall.png)
 
+## Compare two recorded runs
+
+Switch the sample menu from **Retrieval** to [AgentLab · Parallel](https://gjmhandsome.github.io/spanfold/#agentlab-parallel) or [AgentLab · Serial](https://gjmhandsome.github.io/spanfold/#agentlab-serial). Select **AgentLab run** to inspect the interval shared by two local file lookups. Each chart uses its own time scale.
+
+| Recording | Shared time | Total |
+| --- | ---: | ---: |
+| [Parallel](docs/agentlab-parallel.json) | 399.79 µs | 3.00 ms |
+| [Serial](docs/agentlab-serial.json) | 0 ns | 2.64 ms |
+
+The reads overlapped in the first run, yet that run took longer. This pair cannot establish a performance trend. [Reproduce both files](https://github.com/gjmhandsome/agentlab/tree/main/experiments/paired-runs) or [inspect the same parallel run’s approval order](https://gjmhandsome.github.io/trace-review/#approved). These local measurements are separate from the synthetic retrieval example.
+
 ## Command line
 
 Use Node.js 22.14 or newer. The CLI has no runtime dependencies.
@@ -75,6 +86,6 @@ Verification includes strict TypeScript checks on JavaScript, Node tests and the
 
 The [browser checks](qa/browser.mjs) use an installed Google Chrome. Run `npm ci --prefix qa --ignore-scripts` and `npm test --prefix qa`. They start an ephemeral loopback server, exercise seven widths, check keyboard focus, scan selected views with axe and verify that importing a trace initiates no network requests. Browser files are served from [docs](docs/) without a build step.
 
-A useful next step is to compare two traces of the same operation while preserving their different time scales.
+For a new example, try recording the same operation under two different conditions. Check the absolute times before comparing the lengths of bars.
 
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

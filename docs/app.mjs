@@ -26,6 +26,10 @@ const detail = get('detail', 'aside');
 const picker = get('picker', 'dialog');
 const sheet = get('sheet', 'dialog');
 const menu = get('traces', 'select');
+const samples = get('samples', 'select');
+const examples = new Set(['sample', 'agentlab-parallel', 'agentlab-serial']);
+const initial = () => examples.has(location.hash.slice(1)) ? location.hash.slice(1) : 'sample';
+let current = 'sample';
 const search = get('search', 'input');
 const errors = get('errors', 'input');
 const paste = get('paste', 'textarea');
@@ -178,6 +182,21 @@ function selectTrace(index, sample) {
   trace.services.forEach((name,i) => colors.set(name, palette[i % palette.length] ?? '#555'));
   get('mode','span').textContent = sample ? 'Sample trace' : 'Local trace';
   get('reset','button').hidden = sample;
+  samples.hidden = !sample;
+  samples.value = current;
+  const measured = sample && current !== 'sample';
+  get('comparison', 'p').hidden = !measured;
+  if (measured) {
+    const root = trace.rows[0];
+    const parallel = current === 'agentlab-parallel';
+    get('observation','span').textContent = 'Two local file lookups ' +
+      (parallel ? 'overlapped for ' + elapsed(root?.parallel ?? 0n) : 'ran one at a time') +
+      '. Both finished before the approval request. Each recording uses its own time scale.';
+    get('order', 'a').href = 'https://gjmhandsome.github.io/trace-review/#' + (parallel ? 'approved' : 'serial');
+  }
+  const download = get('download','a');
+  download.href = (sample ? current : 'sample') + '.json';
+  download.download = 'spanfold-' + (sample ? current : 'sample') + '.json';
   get('title','h1').textContent = trace.title;
   const metrics = get('metrics','div');
   metrics.replaceChildren();
@@ -217,15 +236,23 @@ function display(input, sample) {
   selectTrace(0,sample);
 }
 
-async function loadSample() {
+async function loadSample(key = initial()) {
+  if (!examples.has(key)) return;
   const request = ++generation;
   try {
-    const response = await fetch('./sample.json');
+    const response = await fetch('./' + key + '.json');
     if (!response.ok) throw new Error();
     const data = await response.text();
-    if (request === generation) display(data, true);
+    if (request === generation) {
+      current = key;
+      display(data, true);
+      if (key !== initial()) history.replaceState(null, '', '#' + key);
+    }
   } catch {
-    if (request === generation) get('notice','p').textContent = 'The sample could not load. Open a local JSON trace to continue.';
+    if (request === generation) {
+      samples.value = current;
+      get('notice','p').textContent = 'The sample could not load. Open a local JSON trace to continue.';
+    }
   }
 }
 
@@ -257,7 +284,11 @@ positionInspector();
 menu.addEventListener('change', () => selectTrace(Number(menu.value), false));
 get('open','button').addEventListener('click',()=>picker.showModal());
 get('help','button').addEventListener('click',()=>get('guide','dialog').showModal());
-get('reset','button').addEventListener('click',loadSample);
+samples.addEventListener('change', () => loadSample(samples.value));
+window.addEventListener('hashchange', () => {
+  if (examples.has(location.hash.slice(1))) void loadSample();
+});
+get('reset','button').addEventListener('click',()=>loadSample());
 get('apply','button').addEventListener('click',()=>loadLocal(paste.value));
 picker.addEventListener('close',()=>{
   generation++;
