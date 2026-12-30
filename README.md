@@ -6,6 +6,12 @@ Spanfold reads an [OpenTelemetry JSON trace](https://opentelemetry.io/docs/specs
 
 ## Try it
 
+Start the local viewer with `node serve.mjs` after cloning the project. Open [localhost](http://127.0.0.1:4173/) and select **Find passages**. Look at **Time in parallel** in the inspector. Now filter by **Errors only** and inspect the failed request. Use **Open trace** for a file or a pasted export.
+
+![A request waterfall with the two overlapping index searches and a 125 ms parallel interval](qa/waterfall.png)
+
+## Command line
+
 Use Node.js 22.14 or newer. The CLI has no runtime dependencies.
 
 ```sh
@@ -38,6 +44,7 @@ flowchart LR
   map --> tree[Resolve parents across services]
   tree --> sweep[Clip and sweep child intervals]
   sweep --> report[Text or JSON]
+  sweep --> ui[Browser waterfall]
 ```
 
 1. [Read the trace](docs/trace.mjs). Group by trace ID before resolving parents. Handle out-of-order spans and missing ancestors. A duplicate span ID in one trace or a cycle makes that trace ambiguous, so the entire import fails.
@@ -61,6 +68,8 @@ npm run verify
 ```
 
 Verification includes strict TypeScript checks on JavaScript, Node tests and the CLI example. The [interval tests](tests/time.test.mjs) cross-check the sweep against independent unit bins for 300 reproducible cases. The [trace tests](tests/trace.test.mjs) cover precision, limits and broken hierarchies.
+
+The [browser checks](qa/browser.mjs) use an installed Google Chrome. Run `npm ci --prefix qa --ignore-scripts` and `npm test --prefix qa`. They start an ephemeral loopback server, exercise seven widths, check keyboard focus, scan selected views with axe and verify that importing a trace initiates no network requests. Browser files are served from [docs](docs/) without a build step.
 
 A useful next step is to compare two traces of the same operation while preserving their different time scales.
 

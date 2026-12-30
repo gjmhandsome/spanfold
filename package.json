@@ -12,7 +12,8 @@
     "demo": "node cli.mjs docs/sample.json",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "verify": "npm run check && npm test && npm run demo"
+    "verify": "npm run check && npm test && npm run demo",
+    "start": "node serve.mjs"
   },
   "devDependencies": {
     "@types/node": "24.10.1",

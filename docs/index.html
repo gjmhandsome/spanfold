@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="See where a request spent time. Open an OTLP JSON file in your browser and inspect parallel spans, self time and errors locally.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Spanfold · Local trace viewer</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.mjs" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to trace</a>
+  <header class="top">
+    <div class="wrap bar">
+      <div class="brand"><img src="mark.svg" width="32" height="32" alt="">Spanfold</div>
+      <nav aria-label="Tools">
+        <button type="button" id="help">Guide</button>
+        <a href="https://github.com/gjmhandsome/spanfold" class="source">GitHub <span aria-hidden="true">↗</span></a>
+        <button type="button" id="open" class="primary">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9V4h4l2 2h6v3M2 9h16l-2 7H4z"/></svg>
+          Open trace
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript><p>This interactive viewer uses JavaScript. You can also run the <a href="https://github.com/gjmhandsome/spanfold">offline command-line tool</a>.</p></noscript>
+    <p id="notice" role="status">Loading the local sample…</p>
+    <div id="viewer" hidden>
+      <div class="identity">
+        <div class="name">
+          <span id="mode" class="chip">Sample trace</span>
+          <select id="traces" hidden aria-label="Select trace"></select>
+          <button id="reset" type="button" class="subtle" hidden>Restore sample</button>
+        </div>
+        <div class="summary">
+          <h1 id="title"></h1>
+          <div id="metrics" class="metrics"></div>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="card timeline" aria-label="Trace waterfall">
+          <div class="tools">
+            <label class="search">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.3" cy="8.3" r="5.5"/><path d="m12.7 12.7 4.5 4.5"/></svg>
+              <input type="search" id="search" aria-label="Filter spans by name or service" placeholder="Filter spans or services" autocomplete="off" maxlength="200">
+            </label>
+            <label class="check"><input type="checkbox" id="errors">Errors only</label>
+          </div>
+          <div class="columns heading" aria-hidden="true">
+            <span>Operation</span><div id="ticks"></div><span>Duration</span>
+          </div>
+          <div id="rows"></div>
+          <p class="empty" hidden id="empty">No matching spans. <button type="button" id="clear">Clear filters</button></p>
+          <button type="button" id="more" hidden>Show more spans</button>
+          <div class="legend" id="legend"></div>
+          <span class="sr" id="results" role="status"></span>
+        </section>
+        <div id="side"><aside id="detail" class="card detail" aria-label="Selected span"></aside></div>
+      </div>
+    </div>
+    <footer>
+      <p>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg>
+        Files stay in your browser.
+      </p>
+      <a href="sample.json" download="spanfold-sample.json">Download sample</a>
+      <a class="small-source" href="https://github.com/gjmhandsome/spanfold">GitHub ↗</a>
+    </footer>
+  </main>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="pad">
+      <div class="modal-head"><h2 id="picker-title">Open a trace</h2><button type="button" class="close" aria-label="Close">×</button></div>
+      <p>Use one OTLP JSON export, up to 5 MiB and 5,000 spans. Processing happens in this tab.</p>
+      <label class="file">Choose a JSON file<input type="file" id="file" accept=".json,application/json"></label>
+      <label for="paste">Or paste a JSON object</label>
+      <textarea id="paste" rows="5" placeholder='{"resourceSpans": […]}' spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <p id="problem" role="alert"></p>
+      <button type="button" class="primary" id="apply">Read JSON</button>
+    </div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="pad">
+      <div class="modal-head"><h2 id="guide-title">Reading the timeline</h2><button type="button" class="close" aria-label="Close">×</button></div>
+      <p>Each bar is a span of work. Its position shows when it started. Its width shows how long it lasted. Colors identify services. Select a row to inspect it.</p>
+      <h3>What ran in parallel?</h3>
+      <p>The synthetic sample shows an answer service. Select <strong>Find passages</strong>. Its two searches share 125 ms. The timing calculation counts that interval once, even if three or more children overlap.</p>
+      <h3>What is self time?</h3>
+      <p>It is the time outside recorded direct children. It can include waiting or missing instrumentation. Child intervals are clipped to the parent. Clock skew can affect the result.</p>
+      <h3>Which files work?</h3>
+      <p>Choose a single OTLP/HTTP JSON request with <code>resourceSpans</code>. Use decimal strings for timestamps. Names and IDs may be sensitive. Check them before sharing a screenshot.</p>
+      <a href="https://github.com/gjmhandsome/spanfold#input-and-privacy">Input reference ↗</a>
+    </div>
+  </dialog>
+  <dialog id="sheet" aria-label="Span details">
+    <button type="button" class="close" aria-label="Close span details">×</button>
+  </dialog>
+</body>
+</html>
