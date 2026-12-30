@@ -1,0 +1,208 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "gateway"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "spanfold/illustration"
+          },
+          "spans": [
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab01",
+              "name": "POST /answer",
+              "startTimeUnixNano": "1800000000000000000",
+              "endTimeUnixNano": "1800000001240000000",
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab02",
+              "parentSpanId": "1469823ff440ab01",
+              "name": "Check request",
+              "startTimeUnixNano": "1800000000012000000",
+              "endTimeUnixNano": "1800000000064000000",
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab11",
+              "parentSpanId": "1469823ff440ab01",
+              "name": "Attach sources",
+              "startTimeUnixNano": "1800000001182000000",
+              "endTimeUnixNano": "1800000001228000000",
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "retrieval"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "spanfold/illustration"
+          },
+          "spans": [
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab03",
+              "parentSpanId": "1469823ff440ab01",
+              "name": "Find passages",
+              "startTimeUnixNano": "1800000000086000000",
+              "endTimeUnixNano": "1800000000502000000",
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab04",
+              "parentSpanId": "1469823ff440ab03",
+              "name": "Embed question",
+              "startTimeUnixNano": "1800000000101000000",
+              "endTimeUnixNano": "1800000000164000000",
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab07",
+              "parentSpanId": "1469823ff440ab03",
+              "name": "Rerank matches",
+              "startTimeUnixNano": "1800000000394000000",
+              "endTimeUnixNano": "1800000000482000000",
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "index"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "spanfold/illustration"
+          },
+          "spans": [
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab05",
+              "parentSpanId": "1469823ff440ab03",
+              "name": "Vector search",
+              "startTimeUnixNano": "1800000000178000000",
+              "endTimeUnixNano": "1800000000379000000",
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab06",
+              "parentSpanId": "1469823ff440ab03",
+              "name": "Keyword search",
+              "startTimeUnixNano": "1800000000183000000",
+              "endTimeUnixNano": "1800000000308000000",
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "inference"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "spanfold/illustration"
+          },
+          "spans": [
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab08",
+              "parentSpanId": "1469823ff440ab01",
+              "name": "Generate answer",
+              "startTimeUnixNano": "1800000000533000000",
+              "endTimeUnixNano": "1800000001158000000",
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab09",
+              "parentSpanId": "1469823ff440ab08",
+              "name": "Primary model",
+              "startTimeUnixNano": "1800000000549000000",
+              "endTimeUnixNano": "1800000000723000000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "ad41e6f79013496a873cc662bc4fcd15",
+              "spanId": "1469823ff440ab10",
+              "parentSpanId": "1469823ff440ab08",
+              "name": "Fallback model",
+              "startTimeUnixNano": "1800000000752000000",
+              "endTimeUnixNano": "1800000001146000000",
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
