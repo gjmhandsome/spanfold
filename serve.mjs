@@ -7,9 +7,9 @@ const types = new Map([
 ]);
 const port = Number(process.env.PORT ?? '4173');
 const host = '127.0.0.1';
-if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Use a valid PORT number.');
+if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Use a valid PORT number.');
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   if (!['GET','HEAD'].includes(req.method ?? '')) return res.writeHead(405).end();
   const path = req.url?.split('?')[0];
   const name = path === '/' ? 'index.html' : path?.match(/^\/([a-z0-9_-]+\.[a-z]+)$/)?.[1];
@@ -22,4 +22,8 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(port, host, () => console.log('Open http://' + host + ':' + port + '/'));
+});
+server.listen(port, host, () => {
+  const address = server.address();
+  if (address && typeof address !== 'string') console.log('Open http://' + host + ':' + address.port + '/');
+});

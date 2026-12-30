@@ -123,16 +123,21 @@ function renderRow(span, filtered) {
   control.setAttribute('aria-pressed', String(span.id === selection && !compact.matches));
   const op = node('span','op');
   op.append(node('span','dot'),node('span','text',span.name));
-  if (span.status === 'error' || span.warning) op.append(node('span','alert-icon','!'));
+  if (span.status === 'error' || span.warning) {
+    const icon = node('span','alert-icon','!');
+    icon.setAttribute('aria-hidden','true');
+    op.append(icon);
+  }
   const track = node('span','track');
   const band = node('span','band');
   track.setAttribute('aria-hidden','true');
   band.style.setProperty('--left', ratio(span.start - trace.start, trace.duration) + '%');
   band.style.setProperty('--size', ratio(span.duration, trace.duration) + '%');
   track.append(band);
-  control.setAttribute('aria-label', [span.name, span.service, elapsed(span.duration),
-    span.status === 'error' ? 'Error' : '', span.warning].filter(Boolean).join(', '));
-  control.append(op,track,node('span','time',elapsed(span.duration)));
+  // Keep the visible operation and duration together for voice navigation.
+  const description = [span.service, span.status === 'error' ? 'Error' : '', span.warning].filter(Boolean);
+  control.append(op,track,node('span','time',elapsed(span.duration)),
+    node('span','sr',description.join(', ')));
   control.addEventListener('click', () => {
     selection = span.id;
     rows.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
@@ -176,10 +181,10 @@ function selectTrace(index, sample) {
   get('title','h1').textContent = trace.title;
   const metrics = get('metrics','div');
   metrics.replaceChildren();
-  for (const [value,name] of Object.entries({duration:trace.duration,span:trace.rows.length,service:trace.services.length,error:trace.errors})) {
-    const item = node('span',value === 'error' && name ? 'alert' : '');
-    const text = typeof name === 'bigint' ? elapsed(name) : String(name);
-    item.append(node('strong','',text), value==='duration' ? '' : ' ' + value + (name===1?'':'s'));
+  for (const [name,value] of Object.entries({duration:trace.duration,span:trace.rows.length,service:trace.services.length,error:trace.errors})) {
+    const item = node('span',name === 'error' && value ? 'alert' : '');
+    const text = typeof value === 'bigint' ? elapsed(value) : String(value);
+    item.append(node('strong','',text), name==='duration' ? '' : ' ' + name + (value===1?'':'s'));
     metrics.append(item);
   }
   const ticks = get('ticks','div');
@@ -255,6 +260,7 @@ get('help','button').addEventListener('click',()=>get('guide','dialog').showModa
 get('reset','button').addEventListener('click',loadSample);
 get('apply','button').addEventListener('click',()=>loadLocal(paste.value));
 picker.addEventListener('close',()=>{
+  generation++;
   paste.value = '';
   file.value = '';
   get('problem','p').textContent = '';
