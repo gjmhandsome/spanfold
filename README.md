@@ -6,7 +6,11 @@ Spanfold reads an [OpenTelemetry JSON trace](https://opentelemetry.io/docs/specs
 
 ## Try it
 
-Start the local viewer with `node serve.mjs` after cloning the project. Open [localhost](http://127.0.0.1:4173/) and select **Find passages**. Look at **Time in parallel** in the inspector. Now filter by **Errors only** and inspect the failed request. Use **Open trace** for a file or a pasted export.
+[**Open the sample trace in your browser →**](https://gjmhandsome.github.io/spanfold/)
+
+Select **Find passages**. The retrieval step took 416 ms of a 1.24 s request. Look for **125 ms** under **Time in parallel**. Then filter by **Errors only** to find the failed model call. Clear the filter to see the fallback.
+
+Use **Open trace** for a file or a pasted export. To serve the same viewer locally, clone the project, run `node serve.mjs` and open [localhost](http://127.0.0.1:4173/).
 
 ![A request waterfall with the two overlapping index searches and a 125 ms parallel interval](qa/waterfall.png)
 
